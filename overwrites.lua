@@ -678,6 +678,11 @@ for _, questID in ipairs({ 4285, 4287, 4288 }) do
   pfDB.quests.requireClientCompletion[questID] = true
 end
 
+-- Crown of the Earth (Amethyst Phial): 934 is the pre-1.12 quest that 7383 replaced, kept here
+-- without objectives. Both share the title, so a title lookup can land on 934 and show the
+-- turn-in as ready the moment the quest is accepted. It needs the client's completion flag.
+pfDB.quests.requireClientCompletion[934] = true
+
 -- Bilemaw is summoned at the Felstone cauldron trigger (NPC11152), not a
 -- persistent creature spawn. Server western_plaguelands.cpp maps it to5216/5229.
 local bilemawUnits = pfDB.units["data-turtle"] or pfDB.units.data
