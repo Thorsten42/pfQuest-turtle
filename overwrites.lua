@@ -682,9 +682,51 @@ end
 -- without objectives. Both share the title, so a title lookup can land on 934 and show the
 -- turn-in as ready the moment the quest is accepted. It needs the client's completion flag.
 pfDB.quests.requireClientCompletion[934] = true
--- The server never offers 934 (quest_template Method 1 marks it disabled), so it must not be
--- drawn as available at Corithras once 933 is done. The record stays for the title lookup above.
-pfDB["quests"]["data-turtle"][934]["start"] = nil
+
+-- Local TortoiseWoW server: quest offers checked against its tw_world tables (2026-11-29).
+-- A quest's row is copied into the Turtle overlay before it changes, so base-only quests work.
+local function overlayQuest(id)
+  local turtle = pfDB["quests"]["data-turtle"]
+  local row = turtle[id]
+  if row == "_" then return nil end
+  if row == nil then
+    local base = pfDB["quests"]["data"][id]
+    if type(base) ~= "table" then return nil end
+    row = {}
+    for k, v in pairs(base) do row[k] = v end
+    turtle[id] = row
+  end
+  return row
+end
+
+-- Never offered by this server. The records stay (quest log, history and title lookups such as
+-- 934's above); only their quest-giver pins go.
+for _, questID in pairs({
+  -- quest_template Method 1 (disabled: Quest::m_isActive false, CanSeeStartQuest refuses)
+  934, 1288, 3381, 6241, 7668, 7886, 7887, 7888, 7921, 7922, 7923, 7924, 7925, 8081, 8124,
+  8157, 8158, 8159, 8163, 8164, 8165, 8266, 8267, 8268, 8269, 8289, 8296,
+  -- no starter at all: no creature, object or item, and no script starts them
+  5517, 5521, 5674, 6221, 41815, 41921, 41941, 41987, 42009,
+  -- "[DEPRECATED]" titles without a starter
+  20001, 20002, 20003, 40128, 40129, 40132, 40184, 41098, 41100, 41103, 41105, 80204,
+}) do
+  local row = overlayQuest(questID)
+  if row then row["start"] = nil end
+end
+
+-- Starters as this server has them (creature_ and gameobject_questrelation). Ar'lia of the
+-- Moro'gai (41910) is corrected upstream further down.
+for questID, start in pairs({
+  [41918] = { ["U"] = { 62993 } },  -- Silken Song: Hara'ne (pfQuest had the two swapped)
+  [41919] = { ["U"] = { 62923 } },  -- More Silk for the Wounded: Elder Sage Azh'okar
+  [41947] = { ["O"] = { 2020312 } }, -- Wanted: Tama'an the Ruthless: the WANTED! board
+  [41948] = { ["O"] = { 2020312 } }, -- Wanted: Growlpaw: the WANTED! board
+  [2781] = { ["O"] = { 150075 } },  -- WANTED: Caliph Scorpidsting: not Wanted Poster 142122
+  [2875] = { ["O"] = { 150075 } },  -- WANTED: Andre Firebeard: not Wanted Poster 142122
+}) do
+  local row = overlayQuest(questID)
+  if row then row["start"] = start end
+end
 
 -- Some offers exist only for a short time after another quest's turn-in. The Sprouted Fronds
 -- (2399) starts at a Sprouted Frond that Denalan's turn-in script for The Shimmering Frond (931)
