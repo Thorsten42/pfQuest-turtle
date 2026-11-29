@@ -682,6 +682,25 @@ end
 -- without objectives. Both share the title, so a title lookup can land on 934 and show the
 -- turn-in as ready the moment the quest is accepted. It needs the client's completion flag.
 pfDB.quests.requireClientCompletion[934] = true
+-- The server never offers 934 (quest_template Method 1 marks it disabled), so it must not be
+-- drawn as available at Corithras once 933 is done. The record stays for the title lookup above.
+pfDB["quests"]["data-turtle"][934]["start"] = nil
+
+-- Some offers exist only for a short time after another quest's turn-in. The Sprouted Fronds
+-- (2399) starts at a Sprouted Frond that Denalan's turn-in script for The Shimmering Frond (931)
+-- spawns for 600 seconds; the frond is despawned otherwise.
+local timedQuestOffers = {
+  [2399] = { after = 931, seconds = 600 },
+}
+local QuestFilter = pfDatabase.QuestFilter
+function pfDatabase:QuestFilter(id, plevel, pclass, prace)
+  local timed = timedQuestOffers[id]
+  if timed then
+    local done = pfQuest_history and pfQuest_history[timed.after]
+    if not (done and done[1] and time() - done[1] <= timed.seconds) then return end
+  end
+  return QuestFilter(self, id, plevel, pclass, prace)
+end
 
 -- Bilemaw is summoned at the Felstone cauldron trigger (NPC11152), not a
 -- persistent creature spawn. Server western_plaguelands.cpp maps it to5216/5229.
