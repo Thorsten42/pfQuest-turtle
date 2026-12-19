@@ -1580,3 +1580,24 @@ end
 -- Use the documented 40% for Bonepicker until Raven's rate is confirmed.
 local gizzard = pfDB.items["data-turtle"] and pfDB.items["data-turtle"][8396]
 if gizzard and gizzard.U then gizzard.U[5983] = 40 end
+
+-- Local TortoiseWoW server: upstream entries taken from other servers' databases (OctoWoW,
+-- RavenCraft) where this server's tw_world differs (checked 2026-12-19). Kept last, so they win.
+do
+  local items, quests = pfDB["items"]["data-turtle"], pfDB["quests"]["data-turtle"]
+  -- Simple Wood: still sold by these vendors (npc_vendor), besides the woodcutting trees.
+  if items[4470] then
+    items[4470]["V"] = { [4241] = 0, [60966] = 0, [61743] = 0, [65002] = 0, [65003] = 0, [91201] = 0, [91216] = 0, [91956] = 0 }
+  end
+  -- Foulheart Horn: 15% from each of the three Foulheart creatures.
+  if items[42221] then
+    items[42221]["U"] = { [62810] = 15, [62811] = 15, [62812] = 15 }
+  end
+  -- Vulture Gizzard: Bonepicker drops none here.
+  if items[8396] and items[8396]["U"] then items[8396]["U"][5983] = nil end
+  -- Join The League! and Help The League? are offered and complete here.
+  if quests[55100] then quests[55100]["race"] = 589 end
+  if quests[55101] then quests[55101]["race"] = 589 end
+  -- Horns of their Allies is not repeatable here (SpecialFlags 0).
+  pfDB.quests.repeatable[41949] = nil
+end
